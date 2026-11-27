@@ -4,7 +4,18 @@
 # This source code is licensed under the MIT license found in the
 # LICENSE file in the root directory of this source tree.
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass as _stdlib_dataclass
+from dataclasses import field
+
+
+def dataclass(cls=None, /, *args, **kwargs):
+    # Python 3.12 rejects a nested dataclass instance as a default unless the
+    # class defines __hash__. unsafe_hash keeps the v0.3.3 configs importable
+    # without changing their field values.
+    kwargs.setdefault("unsafe_hash", True)
+    if cls is None:
+        return lambda wrapped: _stdlib_dataclass(wrapped, *args, **kwargs)
+    return _stdlib_dataclass(cls, *args, **kwargs)
 from typing import Any, Dict, List, Optional
 
 from hydra.core.config_store import ConfigStore
